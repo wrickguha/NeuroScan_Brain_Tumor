@@ -1,139 +1,96 @@
+/**
+ * authApi.js — Real Flask backend auth calls.
+ * 
+ * Backend response shape:
+ *   { success, message, data: { user: { id, name, email, created_at }, access_token, refresh_token } }
+ *
+ * We normalise to the shape the rest of the app expects:
+ *   { token, user }
+ */
 import axiosInstance from './axiosInstance';
-import { getUsers, saveUsers } from './mockDb';
-
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
-
-// Helper to simulate network latency for mock database
-const delay = (ms = 800) => new Promise(resolve => setTimeout(resolve, ms));
 
 export const authApi = {
+  /**
+   * POST /api/auth/login
+   */
   login: async (email, password) => {
-    if (USE_MOCK) {
-      await delay();
-      const users = getUsers();
-      const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-      
-      if (!user || user.password !== password) {
-        throw new Error('Invalid email or password');
-      }
-
-      // Generate a mock JWT token
-      const mockToken = `mock-jwt-token-for-${user.id}-${Date.now()}`;
-      
-      // Separate password from returning object
-      const { password: _, ...safeUser } = user;
-      
-      return {
-        token: mockToken,
-        user: safeUser
-      };
-    } else {
-      const response = await axiosInstance.post('/auth/login', { email, password });
-      return response.data;
-    }
+    const response = await axiosInstance.post('/auth/login', { email, password });
+    const { data } = response.data;
+    const token = data.access_token;
+    const user = normalizeUser(data.user);
+    return { token, user };
   },
 
+  /**
+   * POST /api/auth/register
+   */
   register: async (userData) => {
-    if (USE_MOCK) {
-      await delay();
-      const users = getUsers();
-      const exists = users.some(u => u.email.toLowerCase() === userData.email.toLowerCase());
-      
-      if (exists) {
-        throw new Error('An account with this email already exists');
-      }
-
-      const newUser = {
-        id: `usr-${Math.floor(100 + Math.random() * 900)}`,
-        name: userData.name,
-        email: userData.email,
-        password: userData.password,
-        role: userData.role || 'Doctor',
-        department: userData.department || 'Radiology',
-        institution: userData.institution || 'Hospital',
-        avatar: `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(userData.name)}`,
-        createdAt: new Date().toISOString()
-      };
-
-      users.push(newUser);
-      saveUsers(users);
-
-      const mockToken = `mock-jwt-token-for-${newUser.id}-${Date.now()}`;
-      const { password: _, ...safeUser } = newUser;
-
-      return {
-        token: mockToken,
-        user: safeUser
-      };
-    } else {
-      const response = await axiosInstance.post('/auth/register', userData);
-      return response.data;
-    }
+    const response = await axiosInstance.post('/auth/register', {
+      name: userData.name,
+      email: userData.email,
+      password: userData.password,
+    });
+    const { data } = response.data;
+    const token = data.access_token;
+    const user = normalizeUser(data.user);
+    return { token, user };
   },
 
-  forgotPassword: async (email) => {
-    if (USE_MOCK) {
-      await delay();
-      const users = getUsers();
-      const exists = users.some(u => u.email.toLowerCase() === email.toLowerCase());
-      if (!exists) {
-        throw new Error('No account found with this email address');
-      }
-      return { message: 'Password reset instructions sent to your email.' };
-    } else {
-      const response = await axiosInstance.post('/auth/forgot-password', { email });
-      return response.data;
-    }
+  /**
+   * GET /api/auth/profile
+   */
+  getProfile: async () => {
+    const response = await axiosInstance.get('/auth/profile');
+    return normalizeUser(response.data.data.user);
   },
 
-  updateProfile: async (userId, profileData) => {
-    if (USE_MOCK) {
-      await delay();
-      const users = getUsers();
-      const index = users.findIndex(u => u.id === userId);
-      
-      if (index === -1) {
-        throw new Error('User not found');
-      }
-
-      // Merge data
-      users[index] = {
-        ...users[index],
-        name: profileData.name,
-        role: profileData.role,
-        department: profileData.department,
-        institution: profileData.institution,
-      };
-
-      saveUsers(users);
-      const { password: _, ...safeUser } = users[index];
-      return safeUser;
-    } else {
-      const response = await axiosInstance.put(`/auth/profile/${userId}`, profileData);
-      return response.data;
+  /**
+   * PUT /api/auth/profile  — update name (and optionally password)
+   */
+  updateProfile: async (_userId, profileData) => {
+    const payload = { name: profileData.name };
+    if (profileData.password) {
+      payload.password = profileData.password;
+      payload.current_password = profileData.currentPassword;
     }
+    const response = await axiosInstance.put('/auth/profile', payload);
+    return normalizeUser(response.data.data.user);
   },
 
-  changePassword: async (userId, { currentPassword, newPassword }) => {
-    if (USE_MOCK) {
-      await delay();
-      const users = getUsers();
-      const index = users.findIndex(u => u.id === userId);
+  /**
+   * PUT /api/auth/profile  — change password via profile endpoint
+   */
+  changePassword: async (_userId, { currentPassword, newPassword }) => {
+    const response = await axiosInstance.put('/auth/profile', {
+      current_password: currentPassword,
+      password: newPassword,
+    });
+    return response.data;
+  },
 
-      if (index === -1) {
-        throw new Error('User not found');
-      }
-
-      if (users[index].password !== currentPassword) {
-        throw new Error('Incorrect current password');
-      }
-
-      users[index].password = newPassword;
-      saveUsers(users);
-      return { message: 'Password updated successfully' };
-    } else {
-      const response = await axiosInstance.put(`/auth/change-password/${userId}`, { currentPassword, newPassword });
-      return response.data;
-    }
-  }
+  /**
+   * Forgot password — not implemented on the Flask backend yet;
+   * returns a friendly error so the UI can show a message.
+   */
+  forgotPassword: async (_email) => {
+    return { message: 'Password reset is not yet supported. Please contact your administrator.' };
+  },
 };
+
+/**
+ * Normalise the backend user object to the shape expected by the UI.
+ */
+function normalizeUser(backendUser) {
+  if (!backendUser) return null;
+  return {
+    id: backendUser.id,
+    name: backendUser.name,
+    email: backendUser.email,
+    // Fields not in backend — keep blank so UI falls back gracefully
+    role: backendUser.role || 'Radiologist',
+    department: backendUser.department || 'Radiology Department',
+    institution: backendUser.institution || '',
+    avatar: backendUser.avatar || null,
+    createdAt: backendUser.created_at || new Date().toISOString(),
+  };
+}

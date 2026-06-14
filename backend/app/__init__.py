@@ -62,6 +62,16 @@ def create_app(config_name: str = "development") -> Flask:
     # ── Global Error Handlers ───────────────────────────────────────────────
     register_error_handlers(app)
 
+    # ── Static file serving for uploaded MRI images ──────────────────────────
+    # Allows frontend to load images via: GET /uploads/<filename>
+    from flask import send_from_directory
+
+    @app.route("/uploads/<path:filename>", methods=["GET"])
+    def serve_upload(filename):
+        """Serve uploaded MRI image files to authenticated frontend clients."""
+        upload_dir = os.path.abspath(app.config["UPLOAD_FOLDER"])
+        return send_from_directory(upload_dir, filename)
+
     # ── Health Check ────────────────────────────────────────────────────────
     @app.route("/api/health", methods=["GET"])
     def health_check():

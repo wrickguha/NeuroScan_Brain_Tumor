@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { historyApi } from '../api/historyApi';
+import axiosInstance from '../api/axiosInstance';
 import StatCard from '../components/dashboard/StatCard';
 import { CardSkeleton } from '../components/common/LoadingSkeleton';
 import EmptyState from '../components/common/EmptyState';
@@ -35,22 +36,42 @@ const Dashboard = () => {
     const fetchDashboardData = async () => {
       setLoading(true);
       try {
-        const response = await historyApi.getHistory({ limit: 100 }); // Fetch all for stats
-        const allScans = response.scans || [];
-        setScans(allScans.slice(0, 4)); // Show recent 4
+        // Try the dedicated dashboard endpoint first
+        let dashStats = null;
+        let recentScans = [];
+        try {
+          const dashResponse = await axiosInstance.get('/dashboard');
+          const d = dashResponse.data.data;
+          const breakdown = d.prediction_breakdown || {};
+          dashStats = {
+            total: d.total_scans || 0,
+            glioma: breakdown['Glioma'] || 0,
+            meningioma: breakdown['Meningioma'] || 0,
+            pituitary: breakdown['Pituitary'] || 0,
+            normal: breakdown['No Tumor'] || 0,
+          };
+          recentScans = (d.recent_scans || []);
+        } catch {
+          // Fallback: compute stats from history list
+          const response = await historyApi.getHistory({ limit: 100 });
+          const allScans = response.scans || [];
+          recentScans = allScans.slice(0, 4);
+          dashStats = allScans.reduce(
+            (acc, scan) => {
+              acc.total++;
+              const pred = (scan.prediction || '').toLowerCase();
+              if (pred.includes('glioma')) acc.glioma++;
+              else if (pred.includes('meningioma')) acc.meningioma++;
+              else if (pred.includes('pituitary')) acc.pituitary++;
+              else if (pred.includes('normal') || pred.includes('no tumor')) acc.normal++;
+              return acc;
+            },
+            { total: 0, glioma: 0, meningioma: 0, pituitary: 0, normal: 0 }
+          );
+        }
 
-        // Compute stats
-        const computed = allScans.reduce((acc, scan) => {
-          acc.total++;
-          const pred = scan.prediction.toLowerCase();
-          if (pred.includes('glioma')) acc.glioma++;
-          else if (pred.includes('meningioma')) acc.meningioma++;
-          else if (pred.includes('pituitary')) acc.pituitary++;
-          else if (pred.includes('normal')) acc.normal++;
-          return acc;
-        }, { total: 0, glioma: 0, meningioma: 0, pituitary: 0, normal: 0 });
-        
-        setStats(computed);
+        setScans(recentScans.slice(0, 4));
+        setStats(dashStats);
       } catch (err) {
         console.error('Failed to load dashboard data:', err);
       } finally {

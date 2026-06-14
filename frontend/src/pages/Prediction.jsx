@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { predictionApi } from '../api/predictionApi';
 import { historyApi } from '../api/historyApi';
+import { reportApi } from '../api/reportApi';
 import { ReportSkeleton } from '../components/common/LoadingSkeleton';
 import EmptyState from '../components/common/EmptyState';
 import { 
@@ -57,9 +58,20 @@ const Prediction = () => {
     }
   };
 
-  const handlePrint = () => {
-    // Open a print-friendly view or just trigger standard print
-    window.print();
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownloadPDF = async () => {
+    if (!scan) return;
+    setDownloading(true);
+    try {
+      await reportApi.downloadPDF(scan.id, scan.patientName);
+    } catch (err) {
+      console.error('PDF download failed:', err);
+      // Fallback to browser print
+      window.print();
+    } finally {
+      setDownloading(false);
+    }
   };
 
   if (loading) return <ReportSkeleton />;
@@ -149,13 +161,14 @@ const Prediction = () => {
             <span>Compare with past scan</span>
           </Link>
 
-          {/* Print Report */}
+          {/* Download PDF */}
           <button
-            onClick={handlePrint}
-            className="inline-flex items-center space-x-1.5 bg-medical-600 hover:bg-medical-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition"
+            onClick={handleDownloadPDF}
+            disabled={downloading}
+            className="inline-flex items-center space-x-1.5 bg-medical-600 hover:bg-medical-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm transition disabled:opacity-60"
           >
             <Download className="w-4.5 h-4.5" />
-            <span>Print Report / PDF</span>
+            <span>{downloading ? 'Generating PDF...' : 'Download PDF Report'}</span>
           </button>
 
           {/* Delete Scan */}
@@ -185,7 +198,7 @@ const Prediction = () => {
           </div>
           <div className="text-right text-xs text-slate-500 font-medium">
             <p>Generated: {new Date().toLocaleDateString()}</p>
-            <p>System version: v2.0 (Mock Flask Engine)</p>
+            <p>System version: v2.0 (NeuroScan AI Engine)</p>
           </div>
         </div>
 

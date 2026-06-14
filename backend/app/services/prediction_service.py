@@ -44,13 +44,22 @@ def get_model():
     return _model
 
 
-def predict_from_bytes(image_bytes: bytes, user_id: int) -> dict:
+def predict_from_bytes(
+    image_bytes: bytes,
+    user_id: int,
+    patient_name: str = None,
+    patient_age: int = None,
+    patient_gender: str = None,
+) -> dict:
     """
     Run inference on raw image bytes and persist the scan record.
 
     Args:
-        image_bytes: Raw bytes of the uploaded image.
-        user_id:     ID of the authenticated user making the request.
+        image_bytes:    Raw bytes of the uploaded image.
+        user_id:        ID of the authenticated user making the request.
+        patient_name:   Optional patient name.
+        patient_age:    Optional patient age.
+        patient_gender: Optional patient gender.
 
     Returns:
         dict with keys: prediction, confidence, scan_id.
@@ -93,6 +102,9 @@ def predict_from_bytes(image_bytes: bytes, user_id: int) -> dict:
         image_path=relative_path,
         prediction=label,
         confidence=confidence,
+        patient_name=patient_name,
+        patient_age=patient_age,
+        patient_gender=patient_gender,
     )
     db.session.add(scan)
     db.session.commit()

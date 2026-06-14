@@ -241,8 +241,10 @@ def _build_story(styles, scan: MRIScan, user: User, image_path: str) -> list:
 
     scan_date = scan.created_at.strftime("%B %d, %Y at %H:%M UTC")
     patient_data = [
-        ["Patient Name:", user.name],
-        ["Email:", user.email],
+        ["Patient Name:", scan.patient_name or "Anonymous"],
+        ["Age / Gender:", f"{scan.patient_age or '—'} yrs / {scan.patient_gender or '—'}"],
+        ["Referral Doctor:", user.name],
+        ["Clinic Site:", user.institution or "Metro General Hospital"],
         ["Scan Date:", scan_date],
         ["Scan ID:", f"#{scan.id}"],
     ]

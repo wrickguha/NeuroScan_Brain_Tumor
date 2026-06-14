@@ -173,23 +173,15 @@ const Login = () => {
           </div>
         </div>
 
-        {/* Demo Credentials Box */}
+        {/* Getting Started Box */}
         <div className="mt-4 bg-blue-50/50 border border-blue-150 rounded-2xl p-5 shadow-sm">
           <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-2 flex items-center">
             <HelpCircle className="w-4 h-4 mr-1 text-blue-600 flex-shrink-0" />
-            Quick Demo Credentials
+            First Time Here?
           </h4>
-          <p className="text-xs text-blue-700/90 leading-relaxed mb-3">
-            Use the seeded doctor account to access the workspace immediately and explore mock features.
+          <p className="text-xs text-blue-700/90 leading-relaxed">
+            This portal uses a real database backend. Click <strong>"Register Portal Account"</strong> below to create your clinical account and start uploading MRI scans immediately.
           </p>
-          <div className="space-y-1.5 text-xs text-blue-900/90 font-medium">
-            <p>
-              <strong className="text-blue-950">Email:</strong> doctor@brainai.com
-            </p>
-            <p>
-              <strong className="text-blue-950">Password:</strong> Password123
-            </p>
-          </div>
         </div>
 
       </div>

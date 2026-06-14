@@ -9,13 +9,12 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Restore session from localStorage on load
+  // ── Restore session from localStorage on load ───────────────────────────
   useEffect(() => {
     const initAuth = async () => {
       try {
         const storedToken = localStorage.getItem('brain_tumor_token');
-        const storedUser = localStorage.getItem('brain_tumor_user');
-        
+        const storedUser  = localStorage.getItem('brain_tumor_user');
         if (storedToken && storedUser) {
           setToken(storedToken);
           setUser(JSON.parse(storedUser));
@@ -31,6 +30,18 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
+  // ── Helpers ─────────────────────────────────────────────────────────────
+  const persistSession = (token, user) => {
+    localStorage.setItem('brain_tumor_token', token);
+    localStorage.setItem('brain_tumor_user', JSON.stringify(user));
+  };
+
+  const clearSession = () => {
+    localStorage.removeItem('brain_tumor_token');
+    localStorage.removeItem('brain_tumor_user');
+  };
+
+  // ── Login ────────────────────────────────────────────────────────────────
   const login = async (email, password) => {
     setLoading(true);
     setError(null);
@@ -38,17 +49,18 @@ export const AuthProvider = ({ children }) => {
       const data = await authApi.login(email, password);
       setToken(data.token);
       setUser(data.user);
-      localStorage.setItem('brain_tumor_token', data.token);
-      localStorage.setItem('brain_tumor_user', JSON.stringify(data.user));
+      persistSession(data.token, data.user);
       return data.user;
     } catch (err) {
-      setError(err.message || 'Login failed. Please check credentials.');
-      throw err;
+      const msg = err?.response?.data?.message || err.message || 'Login failed. Please check credentials.';
+      setError(msg);
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  // ── Register ─────────────────────────────────────────────────────────────
   const register = async (userData) => {
     setLoading(true);
     setError(null);
@@ -56,41 +68,52 @@ export const AuthProvider = ({ children }) => {
       const data = await authApi.register(userData);
       setToken(data.token);
       setUser(data.user);
-      localStorage.setItem('brain_tumor_token', data.token);
-      localStorage.setItem('brain_tumor_user', JSON.stringify(data.user));
+      persistSession(data.token, data.user);
       return data.user;
     } catch (err) {
-      setError(err.message || 'Registration failed.');
-      throw err;
+      const msg = err?.response?.data?.message || err.message || 'Registration failed.';
+      setError(msg);
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  // ── Logout ───────────────────────────────────────────────────────────────
   const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem('brain_tumor_token');
-    localStorage.removeItem('brain_tumor_user');
+    clearSession();
   };
 
+  // ── Update Profile ────────────────────────────────────────────────────────
   const updateProfile = async (profileData) => {
     if (!user) return;
     setLoading(true);
     setError(null);
     try {
       const updatedUser = await authApi.updateProfile(user.id, profileData);
-      setUser(updatedUser);
-      localStorage.setItem('brain_tumor_user', JSON.stringify(updatedUser));
-      return updatedUser;
+      // Merge in local-only fields that the backend doesn't store
+      const merged = {
+        ...user,
+        ...updatedUser,
+        role: profileData.role || user.role,
+        department: profileData.department || user.department,
+        institution: profileData.institution || user.institution,
+      };
+      setUser(merged);
+      localStorage.setItem('brain_tumor_user', JSON.stringify(merged));
+      return merged;
     } catch (err) {
-      setError(err.message || 'Failed to update profile.');
-      throw err;
+      const msg = err?.response?.data?.message || err.message || 'Failed to update profile.';
+      setError(msg);
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  // ── Change Password ───────────────────────────────────────────────────────
   const changePassword = async (passwordData) => {
     if (!user) return;
     setLoading(true);
@@ -99,8 +122,9 @@ export const AuthProvider = ({ children }) => {
       const response = await authApi.changePassword(user.id, passwordData);
       return response;
     } catch (err) {
-      setError(err.message || 'Failed to change password.');
-      throw err;
+      const msg = err?.response?.data?.message || err.message || 'Failed to change password.';
+      setError(msg);
+      throw new Error(msg);
     } finally {
       setLoading(false);
     }
@@ -119,7 +143,7 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateProfile,
     changePassword,
-    clearError
+    clearError,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

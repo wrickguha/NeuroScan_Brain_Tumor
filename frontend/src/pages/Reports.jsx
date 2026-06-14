@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { historyApi } from '../api/historyApi';
 import { predictionApi } from '../api/predictionApi';
+import { reportApi } from '../api/reportApi';
 import Modal from '../components/common/Modal';
 import { TableSkeleton } from '../components/common/LoadingSkeleton';
 import EmptyState from '../components/common/EmptyState';
@@ -39,18 +40,23 @@ const Reports = () => {
     setLoadingModalReport(true);
     setReportScanDetails(null);
     try {
-      // Fetch matching scan details to show images / findings inside report modal
       const scanDetails = await predictionApi.getPredictionDetails(report.scanId);
       setReportScanDetails(scanDetails);
     } catch (err) {
-      console.error(err);
+      console.error('Failed to load scan details for report:', err);
     } finally {
       setLoadingModalReport(false);
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handleDownloadPDF = async (report, e) => {
+    e.stopPropagation();
+    try {
+      await reportApi.downloadPDF(report.scanId, report.patientName);
+    } catch (err) {
+      console.error('PDF download failed:', err);
+      window.print();
+    }
   };
 
   const formatDate = (dateStr) => {
@@ -153,11 +159,11 @@ const Reports = () => {
                 </button>
 
                 <button
-                  onClick={() => handleOpenReport(report)}
+                  onClick={(e) => handleDownloadPDF(report, e)}
                   className="inline-flex items-center space-x-1 text-xs font-bold text-medical-600 hover:text-medical-700 hover:underline"
                 >
-                  <span>Export Report</span>
-                  <span>→</span>
+                  <Download className="w-3.5 h-3.5 mr-0.5" />
+                  <span>Export PDF</span>
                 </button>
               </div>
 
@@ -185,11 +191,11 @@ const Reports = () => {
               {/* Modal controls bar */}
               <div className="flex justify-end space-x-3.5 border-b border-slate-150 pb-4">
                 <button
-                  onClick={handlePrint}
+                  onClick={(e) => handleDownloadPDF(selectedReport, e)}
                   className="inline-flex items-center space-x-1.5 bg-medical-600 hover:bg-medical-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition"
                 >
-                  <Printer className="w-4 h-4" />
-                  <span>Print Report</span>
+                  <Download className="w-4 h-4" />
+                  <span>Download PDF</span>
                 </button>
               </div>
 

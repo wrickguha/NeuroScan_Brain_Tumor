@@ -49,11 +49,28 @@ def predict():
     if validation_error:
         return _error(validation_error, 422)
 
+    # Read patient details from form
+    patient_name = request.form.get("patientName")
+    patient_age_str = request.form.get("patientAge")
+    patient_age = None
+    if patient_age_str:
+        try:
+            patient_age = int(patient_age_str)
+        except ValueError:
+            pass
+    patient_gender = request.form.get("patientGender")
+
     # Read file bytes once (avoid multiple reads)
     image_bytes = file.read()
 
     try:
-        result = predict_from_bytes(image_bytes, user_id)
+        result = predict_from_bytes(
+            image_bytes,
+            user_id,
+            patient_name=patient_name,
+            patient_age=patient_age,
+            patient_gender=patient_gender,
+        )
     except ValueError as exc:
         logger.warning("Prediction validation error: %s", exc)
         return _error(str(exc), 422)

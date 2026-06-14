@@ -15,6 +15,9 @@ class MRIScan(db.Model):
     image_path = db.Column(db.String(500), nullable=False)
     prediction = db.Column(db.String(100), nullable=False)
     confidence = db.Column(db.Float, nullable=False)
+    patient_name = db.Column(db.String(255), nullable=True)
+    patient_age = db.Column(db.Integer, nullable=True)
+    patient_gender = db.Column(db.String(50), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationship to report (one-to-one, optional)
@@ -27,6 +30,9 @@ class MRIScan(db.Model):
             "image_path": self.image_path,
             "prediction": self.prediction,
             "confidence": round(self.confidence, 2),
+            "patientName": self.patient_name,
+            "patientAge": self.patient_age,
+            "patientGender": self.patient_gender,
             "created_at": self.created_at.isoformat(),
         }
 
