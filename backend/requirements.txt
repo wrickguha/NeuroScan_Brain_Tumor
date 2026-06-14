@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────────
+# NeuroScan Backend — Python Dependencies
+# Python 3.11+  |  pip install -r requirements.txt
+# ─────────────────────────────────────────────────────────────────
+
+# ── Flask Core ────────────────────────────────────────────────────
+Flask==3.0.3
+Flask-CORS==4.0.1
+Flask-JWT-Extended==4.6.0
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.7
+
+# ── Database ──────────────────────────────────────────────────────
+SQLAlchemy==2.0.30
+PyMySQL==1.1.1
+cryptography==42.0.8       # required by PyMySQL for SSL connections
+
+# ── Deep Learning & Image Processing ─────────────────────────────
+tensorflow==2.16.1
+keras==3.3.3
+opencv-python-headless==4.9.0.80
+numpy==1.26.4
+Pillow==10.3.0
+
+# ── PDF Generation ────────────────────────────────────────────────
+reportlab==4.1.0
+
+# ── Environment & Security ────────────────────────────────────────
+python-dotenv==1.0.1
+Werkzeug==3.0.3
+
+# ── Optional: AI Chat Providers (uncomment as needed) ─────────────
+# google-generativeai==0.7.2
+# openai==1.35.3
+
+# ── Production WSGI Server ────────────────────────────────────────
+gunicorn==22.0.0
