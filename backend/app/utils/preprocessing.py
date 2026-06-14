@@ -18,7 +18,7 @@ import io
 logger = logging.getLogger(__name__)
 
 TARGET_SIZE = (128, 128)
-TUMOR_CLASSES = ["Glioma", "Meningioma", "Pituitary", "No Tumor"]
+TUMOR_CLASSES = ["Pituitary", "Glioma", "No Tumor", "Meningioma"]
 
 
 def preprocess_image_bytes(image_bytes: bytes) -> np.ndarray:
