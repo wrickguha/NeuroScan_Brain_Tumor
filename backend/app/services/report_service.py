@@ -244,7 +244,7 @@ def _build_story(styles, scan: MRIScan, user: User, image_path: str) -> list:
         ["Patient Name:", scan.patient_name or "Anonymous"],
         ["Age / Gender:", f"{scan.patient_age or '—'} yrs / {scan.patient_gender or '—'}"],
         ["Referral Doctor:", user.name],
-        ["Clinic Site:", user.institution or "Metro General Hospital"],
+        ["Clinic Site:", getattr(user, "institution", "Metro General Hospital") or "Metro General Hospital"],
         ["Scan Date:", scan_date],
         ["Scan ID:", f"#{scan.id}"],
     ]
@@ -303,7 +303,7 @@ def _build_story(styles, scan: MRIScan, user: User, image_path: str) -> list:
 
     conf_color = _confidence_color(scan.confidence)
     conf_text = (
-        f'<font color="#{conf_color.hexval()[1:]}"><b>{scan.confidence:.2f}%</b></font>'
+        f'<font color="#{conf_color.hexval()[2:]}"><b>{scan.confidence:.2f}%</b></font>'
     )
     story.append(
         Paragraph(

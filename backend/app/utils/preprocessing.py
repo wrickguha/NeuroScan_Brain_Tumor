@@ -17,7 +17,7 @@ import io
 
 logger = logging.getLogger(__name__)
 
-TARGET_SIZE = (224, 224)
+TARGET_SIZE = (128, 128)
 TUMOR_CLASSES = ["Glioma", "Meningioma", "Pituitary", "No Tumor"]
 
 
