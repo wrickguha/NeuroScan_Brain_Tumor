@@ -18,4 +18,5 @@ migrations/versions/
 *.log
 .DS_Store
 Thumbs.db
-E:\Brain_Tumar_2.0\backend\model\model.keras
+backend/model/model.keras
+backend/model/model.keras.bak
