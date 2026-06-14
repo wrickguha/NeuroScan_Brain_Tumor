@@ -53,18 +53,21 @@ export const historyApi = {
       params: { per_page: 100, page: 1 },
     });
     const scans = response.data.data?.scans || [];
-    return scans.map((scan) => ({
-      id: `REP-${scan.id}`,
-      scanId: scan.id,
-      patientName: scan.patientName || `Scan #${scan.id}`,
-      patientAge: scan.patientAge || '—',
-      patientGender: scan.patientGender || '—',
-      prediction: scan.prediction,
-      confidence: scan.confidence,
-      generatedDate: scan.created_at,
-      doctorName: '',
-      hospital: '',
-    }));
+    return scans.map((scan) => {
+      const normalized = normalizeScan(scan);
+      return {
+        id: `REP-${scan.id}`,
+        scanId: scan.id,
+        patientName: normalized.patientName,
+        patientAge: normalized.patientAge,
+        patientGender: normalized.patientGender,
+        prediction: normalized.prediction,
+        confidence: normalized.confidence,
+        generatedDate: scan.created_at,
+        doctorName: '',
+        hospital: '',
+      };
+    });
   },
 
   /**

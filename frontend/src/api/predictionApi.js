@@ -97,6 +97,10 @@ export function normalizeScan(scan) {
     mriImage = `${SERVER_ROOT}/uploads/${filename}`;
   }
 
+  let uiPrediction = scan.prediction;
+  if (uiPrediction === 'Pituitary') uiPrediction = 'Pituitary Adenoma';
+  if (uiPrediction === 'No Tumor') uiPrediction = 'Normal (No Tumor)';
+
   return {
     id: scan.id,
     user_id: scan.user_id,
@@ -105,7 +109,7 @@ export function normalizeScan(scan) {
     patientGender: scan.patientGender || '—',
     mriImage,
     image_path: scan.image_path,
-    prediction: scan.prediction,
+    prediction: uiPrediction,
     confidence: scan.confidence,
     scanDate: scan.created_at,
     // findings / recommendations come from the backend's PDF service
