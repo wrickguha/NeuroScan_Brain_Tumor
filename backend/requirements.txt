@@ -17,7 +17,7 @@ cryptography==42.0.8       # required by PyMySQL for SSL connections
 
 # ── Deep Learning & Image Processing ─────────────────────────────
 tensorflow==2.16.1
-keras==3.3.3
+keras==3.13.2          # model.keras was saved with Keras 3.13.2 — must match
 opencv-python-headless==4.9.0.80
 numpy==1.26.4
 Pillow==10.3.0
@@ -31,7 +31,7 @@ Werkzeug==3.0.3
 
 # ── Optional: AI Chat Providers (uncomment as needed) ─────────────
 # google-generativeai==0.7.2
-# openai==1.35.3
+openai>=1.35.3             # OpenAI GPT-4o-mini for AI Chat Assistant
 
 # ── Production WSGI Server ────────────────────────────────────────
 gunicorn==22.0.0

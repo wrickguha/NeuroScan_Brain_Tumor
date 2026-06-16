@@ -11,6 +11,25 @@ import {
   HelpCircle
 } from 'lucide-react';
 
+// Lightweight markdown renderer — handles **bold**, newlines, bullet emojis
+const renderMarkdown = (text) => {
+  if (!text) return null;
+  const lines = text.split('\n');
+  return lines.map((line, i) => {
+    // Replace **bold** with <strong>
+    const parts = line.split(/\*\*(.+?)\*\*/g);
+    const rendered = parts.map((part, j) =>
+      j % 2 === 1 ? <strong key={j}>{part}</strong> : part
+    );
+    return (
+      <span key={i}>
+        {rendered}
+        {i < lines.length - 1 && <br />}
+      </span>
+    );
+  });
+};
+
 const ChatAssistant = () => {
   const messageEndRef = useRef(null);
 
@@ -193,12 +212,12 @@ const ChatAssistant = () => {
                   
                   {/* Message Bubble */}
                   <div className="space-y-1">
-                    <div className={`rounded-2xl px-4 py-2.5 text-sm font-semibold whitespace-pre-wrap leading-relaxed shadow-sm ${
+                    <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
                       isBot 
-                        ? 'bg-slate-50 border border-slate-150 text-slate-800 rounded-tl-none' 
-                        : 'bg-medical-600 text-white rounded-tr-none'
+                        ? 'bg-slate-50 border border-slate-150 text-slate-800 rounded-tl-none font-medium' 
+                        : 'bg-medical-600 text-white rounded-tr-none font-semibold'
                     }`}>
-                      {msg.text}
+                      {isBot ? renderMarkdown(msg.text) : msg.text}
                     </div>
                     {/* Time */}
                     <span className={`text-[10px] text-slate-400 font-bold block ${isBot ? 'text-left' : 'text-right'}`}>

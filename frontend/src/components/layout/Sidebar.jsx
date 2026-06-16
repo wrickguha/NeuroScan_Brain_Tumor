@@ -76,9 +76,9 @@ const Sidebar = () => {
           <div className="overflow-hidden">
             <p className="text-xs font-semibold text-slate-200 flex items-center space-x-1">
               <ShieldCheck className="w-3.5 h-3.5 text-medical-400 flex-shrink-0" />
-              <span className="truncate">Local Mock Engine</span>
+              <span className="truncate">GPT-4o-mini</span>
             </p>
-            <p className="text-[10px] text-slate-500 font-medium truncate">Flask base ready</p>
+            <p className="text-[10px] text-slate-500 font-medium truncate">OpenAI · Flask ready</p>
           </div>
         </div>
       </div>

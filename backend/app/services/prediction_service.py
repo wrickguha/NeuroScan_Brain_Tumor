@@ -37,9 +37,10 @@ def get_model():
                 "Please ensure model/model.keras is present in the backend directory."
             )
         logger.info("Loading Keras model from: %s", model_path)
-        # Import TensorFlow lazily to speed up startup if model not yet needed
-        from tensorflow.keras.models import load_model as keras_load_model  # type: ignore
-        _model = keras_load_model(model_path)
+        # Import Keras lazily to speed up startup if model not yet needed.
+        # Model was saved with Keras 3.13.2 — requires matching Keras 3.13+ to load.
+        import keras  # type: ignore
+        _model = keras.models.load_model(model_path)
         logger.info("Model loaded successfully. Input shape: %s", _model.input_shape)
     return _model
 
