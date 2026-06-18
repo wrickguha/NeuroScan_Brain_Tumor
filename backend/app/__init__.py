@@ -77,6 +77,11 @@ def create_app(config_name: str = "development") -> Flask:
     def health_check():
         return jsonify({"status": "ok", "message": "NeuroScan API is running"}), 200
 
+    # ── Root URL ────────────────────────────────────────────────────────────
+    @app.route("/", methods=["GET"])
+    def index():
+        return jsonify({"status": "ok", "message": "NeuroScan Backend is running successfully"}), 200
+
     logger.info("NeuroScan Flask app created with config: %s", config_name)
     return app
 
